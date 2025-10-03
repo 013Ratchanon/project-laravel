@@ -35,4 +35,15 @@ Route::middleware('auth')->group(function () {
     Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
 });
 
+Route::middleware(['auth', 'is_admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/dashboard', [\App\Http\Controllers\Admin\DashboardController::class, 'index'])->name('dashboard');
+
+    Route::resource('products', \App\Http\Controllers\Admin\ProductController::class);
+
+    Route::resource('orders', \App\Http\Controllers\Admin\OrderController::class)->only(['index', 'show']);
+    Route::resource('users', \App\Http\Controllers\Admin\UserController::class)->only(['index', 'edit', 'update', 'destroy']);
+    Route::resource('discounts', \App\Http\Controllers\Admin\DiscountController::class);
+    Route::resource('pages', \App\Http\Controllers\Admin\PageController::class);
+});
+
 require __DIR__.'/auth.php';

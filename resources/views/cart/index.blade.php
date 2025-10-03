@@ -1,76 +1,85 @@
-<x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('Shopping Cart') }}
-        </h2>
-    </x-slot>
+@extends('layouts.admin-one')
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6 bg-white border-b border-gray-200">
-                    @if (session('success'))
-                        <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative mb-4" role="alert">
-                            <span class="block sm:inline">{{ session('success') }}</span>
-                        </div>
-                    @endif
+@section('title', 'Shopping Cart')
 
-                    @if ($cartItems->isEmpty())
-                        <p>Your cart is empty.</p>
-                    @else
-                        <table class="min-w-full divide-y divide-gray-200">
-                            <thead class="bg-gray-50">
-                                <tr>
-                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Product</th>
-                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Price</th>
-                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Quantity</th>
-                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
-                                    <th scope="col" class="relative px-6 py-3">
-                                        <span class="sr-only">Actions</span>
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody class="bg-white divide-y divide-gray-200">
-                                @php $total = 0; @endphp
-                                @foreach ($cartItems as $item)
-                                    @php $total += $item->product->price * $item->quantity; @endphp
-                                    <tr>
-                                        <td class="px-6 py-4 whitespace-nowrap">
-                                            <div class="text-sm font-medium text-gray-900">{{ $item->product->name }}</div>
-                                        </td>
-                                        <td class="px-6 py-4 whitespace-nowrap">
-                                            <div class="text-sm text-gray-900">${{ $item->product->price }}</div>
-                                        </td>
-                                        <td class="px-6 py-4 whitespace-nowrap">
-                                            <form action="{{ route('cart.update', $item) }}" method="POST">
-                                                @csrf
-                                                @method('PATCH')
-                                                <input type="number" name="quantity" value="{{ $item->quantity }}" min="1" class="w-20 text-center border-gray-300 focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 rounded-md shadow-sm">
-                                                <button type="submit" class="ml-2 inline-flex items-center px-2 py-1 border border-transparent text-xs leading-4 font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">Update</button>
-                                            </form>
-                                        </td>
-                                        <td class="px-6 py-4 whitespace-nowrap">
-                                            <div class="text-sm text-gray-900">${{ $item->product->price * $item->quantity }}</div>
-                                        </td>
-                                        <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                                            <form action="{{ route('cart.destroy', $item) }}" method="POST">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="text-red-600 hover:text-red-900">Remove</button>
-                                            </form>
-                                        </td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-
-                        <div class="mt-6 text-right">
-                            <p class="text-lg font-semibold">Total: ${{ $total }}</p>
-                            <a href="#" class="mt-2 inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700">Checkout</a>
-                        </div>
-                    @endif
+@section('content')
+<div class="card has-table">
+    <header class="card-header">
+        <p class="card-header-title">
+            <span class="icon"><i class="mdi mdi-cart"></i></span>
+            Shopping Cart
+        </p>
+    </header>
+    <div class="card-content">
+        @if (session('success'))
+            <div class="notification green">
+                <div class="flex flex-col md:flex-row items-center justify-between space-y-3 md:space-y-0">
+                    <div>
+                        <span class="icon"><i class="mdi mdi-check-circle"></i></span>
+                        <b>{{ session('success') }}</b>
+                    </div>
                 </div>
             </div>
-        </div>
+        @endif
+
+        @if ($cartItems->isEmpty())
+            <div class="card empty">
+                <div class="card-content">
+                    <p>Your cart is empty.</p>
+                </div>
+            </div>
+        @else
+            <table>
+                <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Price</th>
+                    <th>Quantity</th>
+                    <th>Total</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                @php $total = 0; @endphp
+                @foreach ($cartItems as $item)
+                    @php $total += $item->product->price * $item->quantity; @endphp
+                    <tr>
+                        <td data-label="Product">{{ $item->product->name }}</td>
+                        <td data-label="Price">${{ $item->product->price }}</td>
+                        <td data-label="Quantity">
+                            <form action="{{ route('cart.update', $item) }}" method="POST">
+                                @csrf
+                                @method('PATCH')
+                                <div class="field addons">
+                                    <div class="control">
+                                        <input type="number" name="quantity" value="{{ $item->quantity }}" min="1" class="input">
+                                    </div>
+                                    <div class="control">
+                                        <button type="submit" class="button">Update</button>
+                                    </div>
+                                </div>
+                            </form>
+                        </td>
+                        <td data-label="Total">${{ $item->product->price * $item->quantity }}</td>
+                        <td class="actions-cell">
+                            <form action="{{ route('cart.destroy', $item) }}" method="POST">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="button small red">
+                                    <span class="icon"><i class="mdi mdi-trash-can"></i></span>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                @endforeach
+                </tbody>
+            </table>
+
+            <div class="mt-6 text-right">
+                <p class="text-lg font-semibold">Total: ${{ $total }}</p>
+                <a href="{{ route('checkout.create') }}" class="button blue mt-2">Checkout</a>
+            </div>
+        @endif
     </div>
-</x-app-layout>
+</div>
+@endsection
